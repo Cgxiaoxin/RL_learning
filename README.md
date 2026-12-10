@@ -23,10 +23,12 @@ uv run python -c "import mjlab, torch; print(torch.cuda.is_available(), torch.cu
 - [入门路线与硬件评估](notes/01-rl-locomotion-getting-started.md)
 - [学习进度与任务清单](notes/02-learning-roadmap.md)
 - [uv + mjlab 安装与复现](notes/03-uv-mjlab-setup.md)
+- [G1 RL 版块与中层控制器主路径](notes/04-g1-rl-midlevel-controller.md)
 - [实验记录](experiments/README.md)
 
 ## 当前进度（摘要）
 
 - 阶段 1–2 已通过：概念闭环 + 本机 Cartpole 短训/回放
-- 下一阶段：服务器单卡训 `Mjlab-Velocity-Flat-Unitree-Go1` 平地速度跟踪基线
-- 后续方向：动作跟踪 / 特技、自定义形态（如螃蟹步态）、操作与分拣（另开任务）
+- **主路径**：可指令、抗扰动、可迁移的中层全身控制器（非单条固定轨迹）；见 `notes/04-*.md`
+- **算力**：本机 4060 冒烟/回放；正式 train 用已部署的 **8×5090**（先单卡基线，再多卡/对照）
+- 下一阶段：服务器复现平地速度跟踪基线（Go1 热身或直接 G1，以 `list-envs` 为准）

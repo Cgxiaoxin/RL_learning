@@ -96,12 +96,16 @@ uv run play Mjlab-Velocity-Flat-Unitree-Go1 \
 
 ## 任务选择说明（避免跑偏）
 
+主路径说明见 [04-g1-rl-midlevel-controller.md](04-g1-rl-midlevel-controller.md)：优先 **指令条件中层控制**，不是单条固定轨迹。
+
 | 目标 | 更合适的任务方向 |
 |------|------------------|
-| 平地按速度指令走路 | `Mjlab-Velocity-Flat-Unitree-Go1`（当前阶段 3） |
-| 跟特定动作 /「特技」轨迹 | `Mjlab-Tracking-*`（如 G1 tracking），不是 Velocity 任务本身 |
+| 平地按速度指令走路（主路径） | `Mjlab-Velocity-Flat-Unitree-Go1`；G1 以 `list-envs` 中 Velocity 类为准 |
+| 跟特定动作 /「特技」轨迹（支线） | `Mjlab-Tracking-*`（如 G1 tracking），不是 Velocity 任务本身 |
 | 螃蟹步态等非标机器人 | 默认 list-envs **没有**现成螃蟹；需后续导入模型与任务配置 |
 | 抓取 / 分拣 | 可先看 `Mjlab-Lift-Cube-Yam*`；带视觉时注意显存 |
+
+**算力**：本机 4060 只做小规模冒烟/回放；正式 velocity 基线与对照在 **8×5090** 上训（先单卡）。
 
 ## 参考
 
