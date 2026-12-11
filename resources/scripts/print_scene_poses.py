@@ -39,8 +39,9 @@ def main() -> None:
         "Arm_R_TCP",
         "counter",
         "dishwasher",
-        *[f"plate_L{i}" for i in range(1, 6)],
-        *[f"plate_R{i}" for i in range(1, 6)],
+        "dish_rack",
+        *[f"plate_large_{i:02d}" for i in range(1, 11)],
+        *[f"plate_small_{i:02d}" for i in range(1, 11)],
     ]
     print(f"xml: {args.xml}")
     print(f"{'body':20s}  {'x':>8} {'y':>8} {'z':>8}")

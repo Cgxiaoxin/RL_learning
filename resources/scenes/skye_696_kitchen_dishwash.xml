@@ -5,7 +5,7 @@
   Layout (robot +X forward):
     - stainless counter in front
     - hood dishwasher on +Y side of counter
-    - dirty rack / bins on counter for load-unload preview
+    - wire dish rack (robot-side) + mixed stack/upright plate layout
 -->
 <mujoco model="Skye_696_Kitchen_Dishwash">
   <include file="../extract_696/Gento Skye_V4.0_M6S_696_D405GA_Gripper/MJCF/Gento_Skye_V4_0_M6S_696_D405GA_Gripper.xml"/>
@@ -20,18 +20,20 @@
     <material name="mat_steel" rgba="0.58 0.60 0.63 1" specular="0.45" shininess="0.55"/>
     <material name="mat_steel_dark" rgba="0.38 0.40 0.43 1" specular="0.35" shininess="0.45"/>
     <material name="mat_wall" rgba="0.88 0.88 0.86 1" specular="0.02" shininess="0.02"/>
-    <material name="mat_bin_black" rgba="0.08 0.08 0.09 1"/>
-    <material name="mat_bin_white" rgba="0.92 0.92 0.93 1"/>
     <material name="mat_rack" rgba="0.78 0.79 0.81 1" specular="0.3" shininess="0.3"/>
     <material name="mat_plate" rgba="0.93 0.93 0.94 1" specular="0.35" shininess="0.4"/>
     <material name="mat_tape" rgba="0.05 0.05 0.05 1"/>
-    <!-- 8-inch dinner plate mesh (rim + concave well), mass 0.3 kg -->
-    <mesh name="plate_8inch" file="/data/coding/RL_learning/resources/scenes/meshes/plate_8inch.stl"/>
+    <mesh name="large_plate" file="/data/coding/RL_learning/resources/scenes/meshes/large_plate/large_plate.stl"/>
+    <mesh name="small_plate" file="/data/coding/RL_learning/resources/scenes/meshes/small_plate/small_plate.stl"/>
   </asset>
 
   <default>
-    <default class="plate">
-      <geom type="mesh" mesh="plate_8inch" material="mat_plate" contype="1" conaffinity="1"
+    <default class="plate_large">
+      <geom type="mesh" mesh="large_plate" material="mat_plate" contype="1" conaffinity="1"
+            friction="0.9 0.01 0.0005" condim="4" solref="0.004 1" solimp="0.9 0.95 0.001"/>
+    </default>
+    <default class="plate_small">
+      <geom type="mesh" mesh="small_plate" material="mat_plate" contype="1" conaffinity="1"
             friction="0.9 0.01 0.0005" condim="4" solref="0.004 1" solimp="0.9 0.95 0.001"/>
     </default>
   </default>
@@ -69,69 +71,130 @@
       <geom name="dw_panel" type="box" size="0.32 0.02 0.10" pos="0 -0.38 1.50" material="mat_steel_dark"/>
     </body>
 
-    <!-- bins moved clear of plate stacks -->
-    <body name="bin_black" pos="1.20 -1.05 0.955">
-      <geom type="box" size="0.16 0.18 0.10" material="mat_bin_black" friction="0.7 0.01 0.001"/>
-    </body>
-    <body name="bin_white" pos="1.20 1.05 0.955">
-      <geom type="box" size="0.14 0.16 0.09" material="mat_bin_white" friction="0.7 0.01 0.001"/>
-    </body>
-
-    <!--
-      10 freejoint plates (8 inch / 300 g), left/right stacks of 5.
-      Counter top ~z=0.925; plate height ~0.019; stack pitch 0.020.
-      inertial: thin-disk approx for 0.3 kg, R=0.1016 m
-    -->
-    <body name="plate_L1" pos="0.95 0.38 0.925">
-      <freejoint name="plate_L1_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_L1_geom"/>
-    </body>
-    <body name="plate_L2" pos="0.95 0.38 0.945">
-      <freejoint name="plate_L2_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_L2_geom"/>
-    </body>
-    <body name="plate_L3" pos="0.95 0.38 0.965">
-      <freejoint name="plate_L3_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_L3_geom"/>
-    </body>
-    <body name="plate_L4" pos="0.95 0.38 0.985">
-      <freejoint name="plate_L4_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_L4_geom"/>
-    </body>
-    <body name="plate_L5" pos="0.95 0.38 1.005">
-      <freejoint name="plate_L5_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_L5_geom"/>
+    <!-- white wire dish rack (simplified), robot-side counter -->
+    <body name="dish_rack" pos="1.05 -0.55 0.925">
+      <!-- outer frame -->
+      <geom name="rack_base" type="box" size="0.22 0.16 0.008" pos="0 0 0.008" material="mat_rack"
+            friction="0.8 0.01 0.001"/>
+      <geom name="rack_rail_x1" type="box" size="0.22 0.006 0.06" pos="0 -0.15 0.07" material="mat_rack"/>
+      <geom name="rack_rail_x2" type="box" size="0.22 0.006 0.06" pos="0  0.15 0.07" material="mat_rack"/>
+      <geom name="rack_rail_y1" type="box" size="0.006 0.16 0.06" pos="-0.21 0 0.07" material="mat_rack"/>
+      <geom name="rack_rail_y2" type="box" size="0.006 0.16 0.06" pos=" 0.21 0 0.07" material="mat_rack"/>
+      <!-- 9 divider posts → 10 slots along +X -->
+      <geom name="rack_post_0" type="cylinder" size="0.004 0.07" pos="-0.18 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_1" type="cylinder" size="0.004 0.07" pos="-0.14 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_2" type="cylinder" size="0.004 0.07" pos="-0.10 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_3" type="cylinder" size="0.004 0.07" pos="-0.06 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_4" type="cylinder" size="0.004 0.07" pos="-0.02 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_5" type="cylinder" size="0.004 0.07" pos=" 0.02 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_6" type="cylinder" size="0.004 0.07" pos=" 0.06 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_7" type="cylinder" size="0.004 0.07" pos=" 0.10 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_8" type="cylinder" size="0.004 0.07" pos=" 0.14 0 0.08" material="mat_rack"/>
+      <geom name="rack_post_9" type="cylinder" size="0.004 0.07" pos=" 0.18 0 0.08" material="mat_rack"/>
     </body>
 
-    <body name="plate_R1" pos="0.95 -0.38 0.925">
-      <freejoint name="plate_R1_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_R1_geom"/>
+    <!-- 10 large plates stacked on counter (stack pitch 0.024 m) -->
+    <body name="plate_large_01" pos="0.95 0.25 0.925">
+      <freejoint name="plate_large_01_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_01_geom"/>
     </body>
-    <body name="plate_R2" pos="0.95 -0.38 0.945">
-      <freejoint name="plate_R2_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_R2_geom"/>
+    <body name="plate_large_02" pos="0.95 0.25 0.949">
+      <freejoint name="plate_large_02_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_02_geom"/>
     </body>
-    <body name="plate_R3" pos="0.95 -0.38 0.965">
-      <freejoint name="plate_R3_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_R3_geom"/>
+    <body name="plate_large_03" pos="0.95 0.25 0.973">
+      <freejoint name="plate_large_03_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_03_geom"/>
     </body>
-    <body name="plate_R4" pos="0.95 -0.38 0.985">
-      <freejoint name="plate_R4_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_R4_geom"/>
+    <body name="plate_large_04" pos="0.95 0.25 0.997">
+      <freejoint name="plate_large_04_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_04_geom"/>
     </body>
-    <body name="plate_R5" pos="0.95 -0.38 1.005">
-      <freejoint name="plate_R5_free"/>
-      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
-      <geom class="plate" name="plate_R5_geom"/>
+    <body name="plate_large_05" pos="0.95 0.25 1.021">
+      <freejoint name="plate_large_05_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_05_geom"/>
+    </body>
+    <body name="plate_large_06" pos="0.95 0.25 1.045">
+      <freejoint name="plate_large_06_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_06_geom"/>
+    </body>
+    <body name="plate_large_07" pos="0.95 0.25 1.069">
+      <freejoint name="plate_large_07_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_07_geom"/>
+    </body>
+    <body name="plate_large_08" pos="0.95 0.25 1.093">
+      <freejoint name="plate_large_08_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_08_geom"/>
+    </body>
+    <body name="plate_large_09" pos="0.95 0.25 1.117">
+      <freejoint name="plate_large_09_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_09_geom"/>
+    </body>
+    <body name="plate_large_10" pos="0.95 0.25 1.141">
+      <freejoint name="plate_large_10_free"/>
+      <inertial pos="0 0 0.011630043" mass="0.45" diaginertia="0.0017728125 0.0017728125 0.003515625"/>
+      <geom class="plate_large" name="plate_large_10_geom"/>
+    </body>
+
+    <!-- 10 small plates upright in dish_rack slots (slot centers along rack +X) -->
+    <body name="plate_small_01" pos="0.89 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_01_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_01_geom"/>
+    </body>
+    <body name="plate_small_02" pos="0.93 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_02_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_02_geom"/>
+    </body>
+    <body name="plate_small_03" pos="0.97 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_03_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_03_geom"/>
+    </body>
+    <body name="plate_small_04" pos="1.01 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_04_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_04_geom"/>
+    </body>
+    <body name="plate_small_05" pos="1.05 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_05_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_05_geom"/>
+    </body>
+    <body name="plate_small_06" pos="1.09 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_06_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_06_geom"/>
+    </body>
+    <body name="plate_small_07" pos="1.13 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_07_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_07_geom"/>
+    </body>
+    <body name="plate_small_08" pos="1.17 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_08_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_08_geom"/>
+    </body>
+    <body name="plate_small_09" pos="1.21 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_09_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_09_geom"/>
+    </body>
+    <body name="plate_small_10" pos="1.23 -0.55 1.027" quat="0.7071068 0 0.7071068 0">
+      <freejoint name="plate_small_10_free"/>
+      <inertial pos="0 0 0.014462634" mass="0.25" diaginertia="0.00045989583 0.00045989583 0.000903125"/>
+      <geom class="plate_small" name="plate_small_10_geom"/>
     </body>
 
     <camera name="kitchen_overview" pos="-0.2 -2.6 1.7" xyaxes="1 0.15 0 -0.1 0.5 0.85"/>
