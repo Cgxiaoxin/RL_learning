@@ -19,3 +19,5 @@ checkpoints/
 *.webm
 MUJOCO_LOG.TXT
 **/MUJOCO_LOG.TXT
+*.tar.gz
+.worktrees/
