@@ -17,3 +17,5 @@ checkpoints/
 *.onnx
 *.mp4
 *.webm
+MUJOCO_LOG.TXT
+**/MUJOCO_LOG.TXT
