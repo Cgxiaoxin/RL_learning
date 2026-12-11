@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+  Skye 696 + simplified back-kitchen dishwash scene.
+  Reference: restaurant dishwasher line (people / clutter removed).
+  Layout (robot +X forward):
+    - stainless counter in front
+    - hood dishwasher on +Y side of counter
+    - dirty rack / bins on counter for load-unload preview
+-->
+<mujoco model="Skye_696_Kitchen_Dishwash">
+  <include file="../extract_696/Gento Skye_V4.0_M6S_696_D405GA_Gripper/MJCF/Gento_Skye_V4_0_M6S_696_D405GA_Gripper.xml"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.25 0.25 0.25"/>
+    <rgba haze="0.92 0.93 0.95 1"/>
+  </visual>
+
+  <asset>
+    <material name="mat_steel" rgba="0.58 0.60 0.63 1" specular="0.45" shininess="0.55"/>
+    <material name="mat_steel_dark" rgba="0.38 0.40 0.43 1" specular="0.35" shininess="0.45"/>
+    <material name="mat_wall" rgba="0.88 0.88 0.86 1" specular="0.02" shininess="0.02"/>
+    <material name="mat_bin_black" rgba="0.08 0.08 0.09 1"/>
+    <material name="mat_bin_white" rgba="0.92 0.92 0.93 1"/>
+    <material name="mat_rack" rgba="0.78 0.79 0.81 1" specular="0.3" shininess="0.3"/>
+    <material name="mat_plate" rgba="0.93 0.93 0.94 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_tape" rgba="0.05 0.05 0.05 1"/>
+    <!-- 8-inch dinner plate mesh (rim + concave well), mass 0.3 kg -->
+    <mesh name="plate_8inch" file="/data/coding/RL_learning/resources/scenes/meshes/plate_8inch.stl"/>
+  </asset>
+
+  <default>
+    <default class="plate">
+      <geom type="mesh" mesh="plate_8inch" material="mat_plate" contype="1" conaffinity="1"
+            friction="0.9 0.01 0.0005" condim="4" solref="0.004 1" solimp="0.9 0.95 0.001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <!-- softer kitchen lighting (avoid specular washout on lift column) -->
+    <light name="kitchen_key" pos="2.0 -1.5 3.0" dir="-0.4 0.3 -1" diffuse="0.55 0.55 0.53" specular="0.08 0.08 0.08"/>
+    <light name="kitchen_fill" pos="-1.0 1.2 2.5" dir="0.3 -0.2 -1" diffuse="0.30 0.30 0.32" specular="0.02 0.02 0.02"/>
+
+    <!-- back / side walls -->
+    <geom name="wall_back" type="plane" size="4 0.01 2" pos="2.4 0 1.5" zaxis="1 0 0" material="mat_wall" contype="0" conaffinity="0"/>
+    <geom name="wall_left" type="plane" size="3 0.01 2" pos="0.5 2.2 1.5" zaxis="0 1 0" material="mat_wall" contype="0" conaffinity="0"/>
+
+    <!-- floor alignment tapes (visual only) -->
+    <geom name="tape_1" type="box" size="0.45 0.02 0.001" pos="0.15 -0.55 0.001" material="mat_tape" contype="0" conaffinity="0"/>
+    <geom name="tape_2" type="box" size="0.45 0.02 0.001" pos="0.15 0.55 0.001" material="mat_tape" contype="0" conaffinity="0"/>
+    <geom name="tape_3" type="box" size="0.02 0.35 0.001" pos="-0.35 0 0.001" material="mat_tape" contype="0" conaffinity="0"/>
+
+    <!-- ===== stainless work counter (in front of robot, +X) ===== -->
+    <body name="counter" pos="1.15 0 0">
+      <geom name="counter_top" type="box" size="0.38 1.40 0.025" pos="0 0 0.90" material="mat_steel"
+            friction="0.8 0.02 0.002"/>
+      <geom name="counter_leg_l" type="box" size="0.34 0.04 0.44" pos="0 -1.20 0.44" material="mat_steel_dark"/>
+      <geom name="counter_leg_r" type="box" size="0.34 0.04 0.44" pos="0 1.20 0.44" material="mat_steel_dark"/>
+      <geom name="counter_apron" type="box" size="0.36 1.35 0.07" pos="0 0 0.80" material="mat_steel_dark"/>
+    </body>
+
+    <!-- ===== hood-type dishwasher (+Y = left in reference photo) ===== -->
+    <body name="dishwasher" pos="1.05 1.65 0">
+      <geom name="dw_body" type="box" size="0.40 0.36 0.52" pos="0 0 0.52" material="mat_steel"/>
+      <geom name="dw_chamber" type="box" size="0.32 0.28 0.20" pos="0.0 -0.04 0.70" rgba="0.12 0.13 0.14 1"/>
+      <geom name="dw_hood" type="box" size="0.42 0.38 0.26" pos="0 0 1.42" material="mat_steel"/>
+      <geom name="dw_hood_side_l" type="box" size="0.02 0.38 0.32" pos="-0.40 0 1.08" material="mat_steel_dark"/>
+      <geom name="dw_hood_side_r" type="box" size="0.02 0.38 0.32" pos="0.40 0 1.08" material="mat_steel_dark"/>
+      <geom name="dw_panel" type="box" size="0.32 0.02 0.10" pos="0 -0.38 1.50" material="mat_steel_dark"/>
+    </body>
+
+    <!-- bins moved clear of plate stacks -->
+    <body name="bin_black" pos="1.20 -1.05 0.955">
+      <geom type="box" size="0.16 0.18 0.10" material="mat_bin_black" friction="0.7 0.01 0.001"/>
+    </body>
+    <body name="bin_white" pos="1.20 1.05 0.955">
+      <geom type="box" size="0.14 0.16 0.09" material="mat_bin_white" friction="0.7 0.01 0.001"/>
+    </body>
+
+    <!--
+      10 freejoint plates (8 inch / 300 g), left/right stacks of 5.
+      Counter top ~z=0.925; plate height ~0.019; stack pitch 0.020.
+      inertial: thin-disk approx for 0.3 kg, R=0.1016 m
+    -->
+    <body name="plate_L1" pos="0.95 0.38 0.925">
+      <freejoint name="plate_L1_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_L1_geom"/>
+    </body>
+    <body name="plate_L2" pos="0.95 0.38 0.945">
+      <freejoint name="plate_L2_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_L2_geom"/>
+    </body>
+    <body name="plate_L3" pos="0.95 0.38 0.965">
+      <freejoint name="plate_L3_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_L3_geom"/>
+    </body>
+    <body name="plate_L4" pos="0.95 0.38 0.985">
+      <freejoint name="plate_L4_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_L4_geom"/>
+    </body>
+    <body name="plate_L5" pos="0.95 0.38 1.005">
+      <freejoint name="plate_L5_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_L5_geom"/>
+    </body>
+
+    <body name="plate_R1" pos="0.95 -0.38 0.925">
+      <freejoint name="plate_R1_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_R1_geom"/>
+    </body>
+    <body name="plate_R2" pos="0.95 -0.38 0.945">
+      <freejoint name="plate_R2_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_R2_geom"/>
+    </body>
+    <body name="plate_R3" pos="0.95 -0.38 0.965">
+      <freejoint name="plate_R3_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_R3_geom"/>
+    </body>
+    <body name="plate_R4" pos="0.95 -0.38 0.985">
+      <freejoint name="plate_R4_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_R4_geom"/>
+    </body>
+    <body name="plate_R5" pos="0.95 -0.38 1.005">
+      <freejoint name="plate_R5_free"/>
+      <inertial pos="0 0 0.008" mass="0.3" diaginertia="7.742e-4 7.742e-4 1.548e-3"/>
+      <geom class="plate" name="plate_R5_geom"/>
+    </body>
+
+    <camera name="kitchen_overview" pos="-0.2 -2.6 1.7" xyaxes="1 0.15 0 -0.1 0.5 0.85"/>
+    <camera name="kitchen_side" pos="1.8 2.9 1.5" xyaxes="-1 0.1 0 0 -0.25 0.97"/>
+  </worldbody>
+</mujoco>
